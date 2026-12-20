@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import String, Integer, Float, Text, DateTime, ForeignKey
+from sqlalchemy import String, Integer, Float, Text, DateTime, ForeignKey, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db import Base
 
@@ -25,6 +25,7 @@ class Faq(Base):
     question: Mapped[str] = mapped_column(Text)
     answer: Mapped[str] = mapped_column(Text)
     keywords: Mapped[str] = mapped_column(String(300), default="")
+    topic: Mapped[str] = mapped_column(String(50), index=True, default='прочее')
     source: Mapped[str] = mapped_column(String(200), default="")
     lemmas: Mapped[str] = mapped_column(Text, default="")
 
@@ -73,6 +74,7 @@ class SearchRun(Base):
     scores_json: Mapped[str] = mapped_column(Text, default="[]")
     elapsed_ms: Mapped[int] = mapped_column(Integer, default=0)
     result_count: Mapped[int] = mapped_column(Integer, default=0)
+    escalated: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

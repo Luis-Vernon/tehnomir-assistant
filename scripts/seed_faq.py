@@ -23,6 +23,7 @@ def seed():
                     question=row["question"],
                     answer=row["answer"],
                     keywords=row["keywords"],
+                    topic=row["topic"],
                     source=row["source"],
                     lemmas=lemmatize(text_for_lemmas),
                 )

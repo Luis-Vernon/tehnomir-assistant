@@ -1,5 +1,5 @@
 from app.services.lemmatizer import lemmatize
-import sys
+
 def test_lemmatize_basic():
     # Проверяем, что в результате лемматизации есть слово "ноутбук"
     assert 'ноутбук' in lemmatize("нужен ноутбук до 70 000 для учёбы")
