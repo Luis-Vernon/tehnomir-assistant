@@ -15,6 +15,8 @@ class RetrievedItem:
 
 
 _TOKEN_RE = re.compile(r"[а-яёa-z0-9]+(?:[.,]\d+)?", re.IGNORECASE)
+_K_SUFFIX_RE = re.compile(r"^\d+[кkКK]$")
+_THOUSAND_WORDS = {"тысяча", "тысячи", "тысяч", "тыс", "тысяч"}
 
 
 def _fts_query(lemmas: str, drop_numbers: bool = False) -> str:
@@ -23,12 +25,14 @@ def _fts_query(lemmas: str, drop_numbers: bool = False) -> str:
        - при drop_numbers=True удаляются чисто целые числа (бюджет, 16, 512 и т.п.),
          чтобы неявный AND в FTS5 не требовал их наличия в документе."""
     tokens = (lemmas or "").split()
-    tokens_filtered = [t for t in tokens if not (drop_numbers and t.isdigit())]
     parts: list[str] = []
-    for part in tokens_filtered:
-        if _TOKEN_RE.fullmatch(part) is None:
+    for t in tokens:
+        if drop_numbers:
+            if t.isdigit() or _K_SUFFIX_RE.match(t) or t.lower() in _THOUSAND_WORDS:
+                continue
+        if _TOKEN_RE.fullmatch(t) is None:
             continue
-        safe = part.replace('"', '""')
+        safe = t.replace('"', '""')
         parts.append(f'"{safe}"')
     return " ".join(parts)
 
