@@ -46,6 +46,7 @@ class KeywordRetriever:
             source_type: str,
             filters: dict | None = None,
             top_k: int = 5,
+            drop_numbers: bool | None = None,
     ) -> list[RetrievedItem]:
 
         """FTS5 MATCH + bm25() + WHERE-фильтры.
@@ -61,7 +62,12 @@ class KeywordRetriever:
         fts_table = "products_fts" if source_type == "product" else "faq_fts"
 
         # если есть ценовой фильтр — числа из запроса не должны участвовать в MATCH
-        drop_numbers: bool = source_type == "product" and bool(filters) and filters.get("price_max") is not None
+        if drop_numbers is None:
+            drop_numbers = (
+                    source_type == "product"
+                    and bool(filters)
+                    and filters.get("price_max") is not None
+            )
         query = _fts_query(lemmas, drop_numbers=drop_numbers)
         if not query:
             return []
@@ -74,9 +80,17 @@ class KeywordRetriever:
                 if filters.get("category"):
                     where_parts.append("p.category = :category")
                     params["category"] = filters["category"]
+                if filters.get("brand"):
+                    where_parts.append("p.brand = :brand")
+                    params["brand"] = filters["brand"]
                 if filters.get("price_max") is not None:
                     where_parts.append("p.price <= :price_max")
                     params["price_max"] = filters["price_max"]
+                if filters.get("price_min") is not None:
+                    where_parts.append("p.price >= :price_min")
+                    params["price_min"] = filters["price_min"]
+                if filters.get("in_stock"):
+                    where_parts.append("p.stock > 0")
             sql = f"""
                 SELECT p.id, p.name, p.category, p.brand, p.price, p.stock,
                        p.description, p.attrs_json,

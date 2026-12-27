@@ -25,18 +25,19 @@ STOPWORDS = {
     "свою", "этой", "перед", "иногда", "лучше", "чуть", "том", "нельзя",
     "такой", "им", "более", "всегда", "конечно", "всю", "между", "нужен",
     "хороший", "удобный", "нормальный", "неплохой", "отличный", "качественный",
-    "нужный",
+    "нужный", "дешевле", "дороже", "подешевле", "подороже", "наличие", "наличии",
 }
 
 UNITS = {"гб", "мб", "тб", "гц", "мгц", "дюйм", "мм", "см", "кг", "г"}
 
 _TOKEN_RE = re.compile(r"[а-яёa-z0-9]+(?:[.,]\d+)?", re.IGNORECASE)
 
+
 def lemmatize(text: str) -> str:
     """Возвращает строку лемм через пробел (без стоп-слов)."""
     if not text:
         return ""
-    tokens = _TOKEN_RE.findall(text.lower().replace('ё','е'))
+    tokens = _TOKEN_RE.findall(text.lower().replace('ё', 'е'))
     lemmas = []
     for token in tokens:
         if token in STOPWORDS or token in UNITS:
@@ -48,7 +49,7 @@ def lemmatize(text: str) -> str:
 
         # Числа с дробной частью: 15,6 и 15.6 → 15.6
         if re.fullmatch(r"\d+[.,]\d+", token):
-            lemmas.append(token.replace(",","."))
+            lemmas.append(token.replace(",", "."))
             continue
 
         parsed = _morph.parse(token)
@@ -58,6 +59,7 @@ def lemmatize(text: str) -> str:
                 continue
             lemmas.append(lemma)
     return " ".join(lemmas)
+
 
 def lemmatize_list(text: str) -> list[str]:
     """Возвращает список лемм (для подсчёта coverage)."""
